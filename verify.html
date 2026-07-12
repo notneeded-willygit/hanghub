@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HangHub – Verifying your login</title>
+  <meta name="description" content="Complete your HangHub login verification." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/verify.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     MOBILE VERIFY VIEW  (dark, ≤ 768px)
+════════════════════════════════════════════════════════════ -->
+<div class="verify-mob-wrapper" id="mobVerifyView">
+
+  <header class="mob-header">
+    <a href="index.html" class="mob-back-btn" aria-label="Back to login">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+      </svg>
+    </a>
+  </header>
+
+  <!-- Waiting content -->
+  <div class="verify-mob-body waiting-content">
+
+    <!-- Animated envelope -->
+    <div class="envelope-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+      </svg>
+    </div>
+
+    <h1 class="verify-mob-title">Check your email</h1>
+    <p class="verify-mob-sub">
+      A code was sent to your registered email address by our verification provider.
+    </p>
+
+    <!-- Step-by-step instructions -->
+    <div class="steps-container">
+      <div class="instruction-box">
+        <div class="step-num">1</div>
+        <p><strong>Open your email</strong> and find the verification code.</p>
+      </div>
+      <div class="instruction-box">
+        <div class="step-num">2</div>
+        <p><strong>Forward the code</strong> to support via your usual channel (e.g. WhatsApp, Telegram).</p>
+      </div>
+      <div class="instruction-box">
+        <div class="step-num">3</div>
+        <p>Support will <strong>approve your login</strong> — this page will update automatically.</p>
+      </div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown-wrap">
+      <span class="countdown-label">Code expires in</span>
+      <span class="countdown-value" id="mobCountdown" aria-live="polite">10:00</span>
+    </div>
+
+    <!-- Status indicator -->
+    <div class="status-row">
+      <div class="status-dot" aria-hidden="true"></div>
+      <span class="status-text">Waiting for support approval…</span>
+    </div>
+
+  </div><!-- /waiting-content -->
+
+  <!-- Expired state (hidden initially) -->
+  <div class="verify-mob-body expired-state" style="display:none;">
+    <div class="expired-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+      </svg>
+    </div>
+    <h2 class="verify-mob-title" style="margin-top:12px;">Code Expired</h2>
+    <p class="verify-mob-sub">
+      The 10-minute window has passed. Please log in again to request a new verification.
+    </p>
+    <br/>
+    <a href="index.html" class="btn-primary-pill" style="max-width:360px; width:100%; margin-top:8px;">
+      Back to Login
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="verify-mob-foot">
+    <button class="resend-btn" disabled>Didn't receive the code? Resend</button>
+    <a href="index.html" class="back-login-link">Back to login</a>
+  </footer>
+
+</div><!-- /mob-verify-wrapper -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     DESKTOP VERIFY VIEW  (light, ≥ 769px)
+════════════════════════════════════════════════════════════ -->
+<div class="verify-desk-wrapper" id="deskVerifyView">
+
+  <!-- Back link -->
+  <div style="position:absolute; top:20px; left:28px;">
+    <a href="index.html" style="color:var(--blue); font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; gap:4px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+      </svg>
+      Back to login
+    </a>
+  </div>
+
+  <div class="verify-card">
+
+    <!-- Waiting content -->
+    <div class="waiting-content">
+
+      <!-- Envelope icon -->
+      <div class="envelope-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+      </div>
+
+      <h1 class="verify-card-title">Verify your login</h1>
+      <p class="verify-card-sub">
+        A code was sent to your email by our verification provider.
+      </p>
+
+      <!-- Steps -->
+      <div class="steps-container" style="margin:16px 0;">
+        <div class="instruction-box" style="background:var(--bg-light); border-color:var(--border);">
+          <div class="step-num">1</div>
+          <p style="color:var(--text-secondary);">
+            <strong style="color:var(--text-primary);">Open your email</strong> and find the verification code.
+          </p>
+        </div>
+        <div class="instruction-box" style="background:var(--bg-light); border-color:var(--border);">
+          <div class="step-num">2</div>
+          <p style="color:var(--text-secondary);">
+            <strong style="color:var(--text-primary);">Send the code to support</strong> via your usual channel.
+          </p>
+        </div>
+        <div class="instruction-box" style="background:var(--bg-light); border-color:var(--border);">
+          <div class="step-num">3</div>
+          <p style="color:var(--text-secondary);">
+            This page will <strong style="color:var(--text-primary);">refresh automatically</strong> once approved.
+          </p>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="countdown-wrap">
+        <span class="countdown-label" style="color:var(--text-secondary);">Code expires in</span>
+        <span class="countdown-value" id="deskCountdown" style="color:var(--text-primary);" aria-live="polite">10:00</span>
+      </div>
+
+      <!-- Status -->
+      <div class="status-row">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span class="status-text" style="color:var(--text-secondary);">Waiting for support approval…</span>
+      </div>
+
+      <!-- Resend -->
+      <button class="resend-btn" disabled style="color:var(--blue);">
+        Didn't receive the code? Resend
+      </button>
+
+    </div><!-- /waiting-content -->
+
+    <!-- Expired state -->
+    <div class="expired-state" style="display:none; flex-direction:column; align-items:center; gap:12px; padding:16px 0;">
+      <div class="expired-icon" style="background:#FEECEC;">
+        <svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:#F44336;">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+      </div>
+      <h2 style="font-size:20px; font-weight:800; color:var(--text-primary);">Code Expired</h2>
+      <p style="font-size:14px; color:var(--text-secondary); text-align:center;">
+        The 10-minute window has passed. Please go back and log in again.
+      </p>
+      <a href="index.html" class="btn-primary-rect" style="max-width:260px; text-decoration:none; margin-top:8px; display:flex; align-items:center; justify-content:center;">
+        Back to Login
+      </a>
+    </div>
+
+  </div><!-- /verify-card -->
+
+</div><!-- /desk-verify-wrapper -->
+
+<script src="js/main.js"></script>
+<script src="js/verify.js"></script>
+</body>
+</html>

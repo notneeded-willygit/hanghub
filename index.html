@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HangHub – Log in or sign up</title>
+  <meta name="description" content="HangHub is a social network for you and your friends. Log in or create a new account." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     MOBILE VIEW  (dark theme, shown ≤ 768px)
+════════════════════════════════════════════════════════════ -->
+<div class="mob-wrapper" id="mobView" role="main">
+
+  <header class="mob-header">
+    <button class="mob-back-btn" aria-label="Go back">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="mob-body">
+
+    <!-- Logo -->
+    <div class="mob-logo" aria-label="HangHub">
+      <!--
+        Facebook-accurate "f" SVG:
+        Thick vertical stroke, serif-cut foot, cross-bar slightly above centre,
+        slight right-shift matches FB icon exactly.
+      -->
+      <svg viewBox="0 0 30 30" aria-hidden="true">
+        <path d="
+          M17.5 2
+          C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5
+          C16 8.4 16.6 8 17.5 8H22V3
+          C21 2.3 19.5 2 17.5 2Z
+        "/>
+      </svg>
+    </div>
+
+    <!-- Login form -->
+    <form class="mob-form" id="mobLoginForm" novalidate>
+
+      <div class="field">
+        <input
+          id="mob-email"
+          class="input-dark"
+          type="text"
+          inputmode="email"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Mobile number or email address"
+          aria-label="Mobile number or email address"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <input
+          id="mob-password"
+          class="input-dark"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Password"
+          aria-label="Password"
+          required
+        />
+        <button
+          type="button"
+          class="pw-toggle-btn pw-toggle-btn--dark"
+          id="mobPwToggle"
+          aria-label="Show password"
+        >Show</button>
+      </div>
+
+      <button type="submit" class="btn-primary-pill" id="mobLoginBtn">
+        Log in
+      </button>
+
+      <a href="forgot.html" class="link-forgot link-forgot--dark">
+        Forgotten password?
+      </a>
+
+    </form>
+  </div><!-- /mob-body -->
+
+  <footer class="mob-foot">
+    <a href="signup.html" class="btn-ghost-pill" id="mobCreateBtn">
+      Create new account
+    </a>
+
+    <span class="meta-wrap meta-wrap--dark" aria-label="Meta">
+      <svg viewBox="0 0 50 30" fill="currentColor" aria-hidden="true">
+        <path d="M0 21.5C0 26.2 2.6 29 6.4 29c2.2 0 3.9-.8 5.7-3.1l1.6 2.7h5.5V4.3h-6v14.5
+                 c0 2-1.1 3.2-2.8 3.2-1.7 0-2.6-1.2-2.6-3.4V4.3H2v13.4C2 20.5 1.1 22 0 21.5z
+                 M6 5v12.3c0 3.2 1.9 5.4 4.9 5.4 1.8 0 3.4-.9 4.4-2.4v2h3.5V5h-3.5v12.8
+                 c-.7 1.6-1.8 2.6-3.2 2.6-2 0-3-1.4-3-3.8V5H6z
+                 M26.2 4c-4.6 0-7.8 4-7.8 10s3.2 10 7.8 10c2 0 3.7-.9 5-2.5V22c0 3-1.5 4.8-4.1 4.8
+                 c-1.8 0-3.2-.9-3.7-2.4l-5.2 1.2c1 3.4 4 5.5 8.9 5.5 6.1 0 9.6-3.5 9.6-9.9V4.5h-5.3v2
+                 C30 5 28.2 4 26.2 4zm1.2 5.3c2.2 0 3.8 2 3.8 4.7s-1.6 4.7-3.8 4.7c-2.3 0-3.8-2-3.8-4.7
+                 s1.5-4.7 3.8-4.7z
+                 M50 14c0-6-3.2-10-8.1-10-4.8 0-8.2 4.1-8.2 10 0 6.1 3.4 10 8.5 10 3.5 0 6.3-1.9 7.5-5
+                 l-4.9-1.1c-.5 1.4-1.5 2.2-2.8 2.2-2 0-3.3-1.5-3.4-4.1H50V14z
+                 m-11.5-2.2c.2-2.3 1.4-3.8 3.2-3.8 1.9 0 3 1.4 3.1 3.8h-6.3z"/>
+      </svg>
+      Meta
+    </span>
+  </footer>
+
+</div><!-- /mob-wrapper -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     DESKTOP VIEW  (light theme, shown ≥ 769px)
+════════════════════════════════════════════════════════════ -->
+<div class="desk-wrapper" id="deskView" role="main">
+
+  <main class="desk-main">
+
+    <!-- ── Left: branding + hero ───────────────────────────── -->
+    <section class="desk-left" aria-label="HangHub hero">
+
+      <div class="desk-logo-row">
+        <div class="hh-logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 30 30">
+            <path d="
+              M17.5 2
+              C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5
+              C16 8.4 16.6 8 17.5 8H22V3
+              C21 2.3 19.5 2 17.5 2Z
+            "/>
+          </svg>
+        </div>
+        <span class="hh-wordmark">hanghub</span>
+      </div>
+
+      <p class="desk-tagline">
+        Explore the things<br/>
+        <strong>you love.</strong>
+      </p>
+
+      <div class="desk-hero" aria-hidden="true">
+        <img
+          class="desk-hero-img"
+          src="assets/hero.jpg"
+          alt="Friends hanging out"
+          loading="lazy"
+          width="440" height="296"
+        />
+        <div class="badge badge--tl" aria-hidden="true">
+          <span>😄</span> Just posted!
+        </div>
+        <div class="badge badge--br" aria-hidden="true">
+          <span>❤️</span> 142 likes
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Right: login card ────────────────────────────────── -->
+    <section class="desk-right" aria-label="Log in">
+      <div class="login-card">
+
+        <p class="login-card__title">Log in to HangHub</p>
+
+        <form id="deskLoginForm" novalidate>
+
+          <div class="field">
+            <input
+              id="desk-email"
+              class="input-light"
+              type="text"
+              inputmode="email"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Email address or mobile number"
+              aria-label="Email address or mobile number"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <input
+              id="desk-password"
+              class="input-light"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Password"
+              aria-label="Password"
+              required
+            />
+            <button
+              type="button"
+              class="pw-toggle-btn pw-toggle-btn--light"
+              id="deskPwToggle"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+
+          <div class="field">
+            <button type="submit" class="btn-primary-rect" id="deskLoginBtn">
+              Log in
+            </button>
+          </div>
+
+          <a href="forgot.html" class="link-forgot link-forgot--light">
+            Forgotten password?
+          </a>
+
+        </form>
+
+        <hr class="divider-line" />
+
+        <a href="signup.html" class="btn-secondary-rect" id="deskCreateBtn">
+          Create new account
+        </a>
+
+        <div class="login-card__footer">
+          <span class="meta-wrap meta-wrap--light" aria-label="Meta">
+            <svg viewBox="0 0 50 30" fill="currentColor" aria-hidden="true">
+              <path d="M0 21.5C0 26.2 2.6 29 6.4 29c2.2 0 3.9-.8 5.7-3.1l1.6 2.7h5.5V4.3h-6v14.5
+                       c0 2-1.1 3.2-2.8 3.2-1.7 0-2.6-1.2-2.6-3.4V4.3H2v13.4C2 20.5 1.1 22 0 21.5z
+                       M6 5v12.3c0 3.2 1.9 5.4 4.9 5.4 1.8 0 3.4-.9 4.4-2.4v2h3.5V5h-3.5v12.8
+                       c-.7 1.6-1.8 2.6-3.2 2.6-2 0-3-1.4-3-3.8V5H6z
+                       M26.2 4c-4.6 0-7.8 4-7.8 10s3.2 10 7.8 10c2 0 3.7-.9 5-2.5V22c0 3-1.5 4.8-4.1 4.8
+                       c-1.8 0-3.2-.9-3.7-2.4l-5.2 1.2c1 3.4 4 5.5 8.9 5.5 6.1 0 9.6-3.5 9.6-9.9V4.5h-5.3v2
+                       C30 5 28.2 4 26.2 4zm1.2 5.3c2.2 0 3.8 2 3.8 4.7s-1.6 4.7-3.8 4.7c-2.3 0-3.8-2-3.8-4.7
+                       s1.5-4.7 3.8-4.7z
+                       M50 14c0-6-3.2-10-8.1-10-4.8 0-8.2 4.1-8.2 10 0 6.1 3.4 10 8.5 10 3.5 0 6.3-1.9 7.5-5
+                       l-4.9-1.1c-.5 1.4-1.5 2.2-2.8 2.2-2 0-3.3-1.5-3.4-4.1H50V14z
+                       m-11.5-2.2c.2-2.3 1.4-3.8 3.2-3.8 1.9 0 3 1.4 3.1 3.8h-6.3z"/>
+            </svg>
+            Meta
+          </span>
+        </div>
+
+      </div><!-- /login-card -->
+    </section>
+
+  </main>
+
+  <footer class="desk-footer">
+    <span>
+      <a href="#">English (UK)</a>
+      <a href="#">Français</a>
+      <a href="#">Español</a>
+      <a href="#">Português</a>
+      <a href="#">Deutsch</a>
+      <a href="#">Italiano</a>
+    </span>
+    &nbsp;·&nbsp;
+    <span>
+      <a href="#">Sign Up</a>
+      <a href="#">Log In</a>
+      <a href="#">Privacy</a>
+      <a href="#">Cookies</a>
+      <a href="#">Terms</a>
+      <a href="#">Help</a>
+    </span>
+    &nbsp;·&nbsp;
+    HangHub &copy; 2026
+  </footer>
+
+</div><!-- /desk-wrapper -->
+
+<script src="js/main.js"></script>
+</body>
+</html>

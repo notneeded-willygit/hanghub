@@ -1,0 +1,294 @@
+/* ================================================================
+   HANGHUB  —  Verify Page Styles
+   css/verify.css  |  Linked by verify.html only
+   ================================================================ */
+
+/* ── Shared verify layout ─────────────────────────────────────── */
+.verify-mob-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--dm-bg);
+  color: var(--dm-text);
+}
+
+.verify-desk-wrapper {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg-light);
+}
+
+@media (min-width: 769px) {
+  .verify-mob-wrapper  { display: none !important; }
+  .verify-desk-wrapper { display: flex !important; }
+}
+
+/* ── Envelope icon animation ─────────────────────────────────── */
+.envelope-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 119, 242, 0.15);
+  border-radius: 50%;
+  animation: envelopePop 2.5s ease-in-out infinite;
+}
+
+.envelope-icon svg {
+  width: 40px;
+  height: 40px;
+  fill: var(--blue);
+}
+
+@keyframes envelopePop {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 0 0   rgba(24,119,242,.3); }
+  50%       { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(24,119,242,0); }
+}
+
+/* ── Countdown timer ─────────────────────────────────────────── */
+.countdown-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 24px 0;
+}
+
+.countdown-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-bottom: 8px;
+}
+
+.countdown-value {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.countdown-value.urgent { color: #F44336; animation: urgentPulse .9s ease-in-out infinite; }
+
+@keyframes urgentPulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.6; }
+}
+
+/* ── Status indicator ────────────────────────────────────────── */
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4CAF50;
+  animation: statusBlink 1.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.status-dot.expired { background: #F44336; animation: none; }
+
+@keyframes statusBlink {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.8); }
+}
+
+.status-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dm-text2);
+}
+
+/* ── Verify card (mobile body) ───────────────────────────────── */
+.verify-mob-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px 24px;
+  text-align: center;
+}
+
+.verify-mob-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.verify-mob-sub {
+  font-size: 14px;
+  color: var(--dm-text2);
+  line-height: 1.55;
+  max-width: 300px;
+}
+
+.verify-mob-sub strong {
+  color: var(--dm-text);
+  font-weight: 600;
+}
+
+/* Instruction box */
+.instruction-box {
+  background: var(--dm-surface);
+  border: 1px solid var(--dm-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 20px 0;
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.instruction-box .step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.instruction-box p {
+  font-size: 13px;
+  color: var(--dm-text2);
+  line-height: 1.5;
+}
+
+.instruction-box p strong { color: var(--dm-text); font-weight: 600; }
+
+/* Steps container */
+.steps-container {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+/* Verify foot */
+.verify-mob-foot {
+  padding: 16px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.resend-btn {
+  background: none;
+  border: none;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.resend-btn:disabled {
+  color: var(--dm-text2);
+  cursor: not-allowed;
+}
+
+.back-login-link {
+  color: var(--dm-text2);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back-login-link:hover { text-decoration: underline; }
+
+/* ── Desktop verify card ─────────────────────────────────────── */
+.verify-card {
+  background: var(--white);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  padding: 32px 28px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.verify-card .envelope-icon {
+  background: #EBF2FE;
+}
+
+.verify-card .envelope-icon svg { fill: var(--blue); }
+
+.verify-card .countdown-label { color: var(--text-secondary); }
+.verify-card .countdown-value  { color: var(--text-primary); }
+.verify-card .status-text      { color: var(--text-secondary); }
+
+.verify-card-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.verify-card-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 4px;
+}
+
+.verify-card-sub strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.verify-card .instruction-box {
+  background: var(--bg-light);
+  border-color: var(--border);
+}
+
+.verify-card .instruction-box p { color: var(--text-secondary); }
+.verify-card .instruction-box p strong { color: var(--text-primary); }
+
+.verify-card .resend-btn { color: var(--blue); }
+.verify-card .back-login-link { color: var(--text-secondary); }
+
+/* Expired state */
+.expired-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.expired-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: #FEECEC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.expired-icon svg { width: 32px; height: 32px; fill: #F44336; }

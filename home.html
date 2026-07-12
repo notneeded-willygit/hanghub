@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HangHub</title>
+  <meta name="description" content="HangHub — Your home feed." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <style>
+    /* Comment section (inline — small additions) */
+    .comment-section { display: none; padding: 8px 16px 12px; border-top: 1px solid #E4E6EB; }
+    .comment-section.open { display: block; }
+    .comment-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .comment-item { display: flex; gap: 8px; align-items: flex-start; }
+    .comment-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; }
+    .comment-bubble { background: #F0F2F5; border-radius: 18px; padding: 8px 12px; max-width: 400px; }
+    .comment-name { display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .comment-text { font-size: 14px; color: #050505; }
+    .comment-input-row { display: flex; gap: 8px; align-items: center; }
+    .comment-input-avatar { width: 32px; height: 32px; border-radius: 50%; background: #5B8DEF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; }
+    .comment-input { flex: 1; background: #F0F2F5; border: none; border-radius: 18px; padding: 8px 14px; font-size: 14px; font-family: inherit; outline: none; }
+    .comment-input:focus { background: #E4E6EB; }
+    /* Create post modal */
+    .create-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 500; align-items: center; justify-content: center; }
+    .create-modal.open { display: flex; }
+    .create-modal-card { background: white; border-radius: 12px; width: 100%; max-width: 520px; box-shadow: 0 4px 32px rgba(0,0,0,.25); }
+    .create-modal-header { display: flex; align-items: center; justify-content: center; padding: 16px; border-bottom: 1px solid #E4E6EB; position: relative; }
+    .create-modal-title { font-size: 17px; font-weight: 700; }
+    .create-modal-close { position: absolute; right: 16px; width: 36px; height: 36px; border-radius: 50%; background: #E4E6EB; border: none; cursor: pointer; font-size: 18px; color: #050505; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+    .create-modal-close:hover { background: #D8DADF; }
+    .create-modal-user { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+    .create-modal-avatar { width: 40px; height: 40px; border-radius: 50%; background: #5B8DEF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: white; }
+    .create-modal-name { font-size: 15px; font-weight: 600; }
+    .create-modal-privacy { font-size: 12px; color: #65676B; }
+    #postTextarea { width: 100%; min-height: 120px; padding: 8px 16px; font-size: 16px; font-family: inherit; border: none; outline: none; resize: none; color: #050505; }
+    #postTextarea::placeholder { color: #BCC0C4; }
+    .create-modal-footer { padding: 12px 16px; border-top: 1px solid #E4E6EB; display: flex; gap: 8px; }
+    .post-submit-btn { flex: 1; height: 40px; background: var(--blue); color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; transition: background .15s; }
+    .post-submit-btn:hover { background: var(--blue-hover); }
+    /* Post fade in */
+    @keyframes postFadeIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+    .post-fade-in { animation: postFadeIn .3s ease; }
+  </style>
+</head>
+<body class="home-page">
+
+<!-- ════════════════════════════════════════════════════════════
+     NAVIGATION BAR
+════════════════════════════════════════════════════════════ -->
+<nav class="home-nav" role="navigation" aria-label="HangHub navigation">
+
+  <!-- Left: logo + search -->
+  <div class="nav-left">
+    <a href="home.html" class="nav-logo-icon" aria-label="HangHub home">
+      <svg viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M17.5 2C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5C16 8.4 16.6 8 17.5 8H22V3C21 2.3 19.5 2 17.5 2Z"/>
+      </svg>
+    </a>
+    <div class="nav-search-wrap">
+      <svg class="nav-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/>
+      </svg>
+      <input type="search" class="nav-search" placeholder="Search HangHub" aria-label="Search HangHub" />
+    </div>
+    <!-- Mobile search icon -->
+    <button class="nav-search-mob" aria-label="Search" style="display:none;">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg>
+    </button>
+  </div>
+
+  <!-- Center: tab icons -->
+  <div class="nav-center" role="tablist">
+    <a href="home.html" class="nav-tab active" role="tab" aria-selected="true" data-tooltip="Home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <a href="#" class="nav-tab" role="tab" data-tooltip="Friends" aria-label="Friends">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    </a>
+    <a href="#" class="nav-tab" role="tab" data-tooltip="Watch" aria-label="Watch">
+      <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-5-6-7 4V7z"/></svg>
+    </a>
+    <a href="#" class="nav-tab" role="tab" data-tooltip="Marketplace" aria-label="Marketplace">
+      <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+    </a>
+    <a href="#" class="nav-tab" role="tab" data-tooltip="Groups" aria-label="Groups">
+      <svg viewBox="0 0 24 24"><path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z"/></svg>
+    </a>
+  </div>
+
+  <!-- Right: actions -->
+  <div class="nav-right">
+    <button class="nav-action-btn" aria-label="Create" title="Create">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </button>
+    <button class="nav-action-btn" aria-label="Messenger" title="Messenger">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.85 1.18 5.42 3.08 7.26L4 22l2.74-1.08A9.93 9.93 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 14-3-3-5 3 5.5-6 3 3 5-3-5.5 6z"/></svg>
+    </button>
+    <button class="nav-action-btn" aria-label="Notifications" title="Notifications">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <span class="notif-badge">3</span>
+    </button>
+    <a href="#" class="nav-avatar" id="logoutBtn" title="Log out (click to sign out)" aria-label="Account menu">AJ</a>
+  </div>
+
+</nav>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     THREE-COLUMN LAYOUT
+════════════════════════════════════════════════════════════ -->
+<div class="home-layout">
+
+  <!-- ── LEFT SIDEBAR ────────────────────────────────────────── -->
+  <aside class="sidebar-left" aria-label="Navigation shortcuts">
+
+    <!-- Profile -->
+    <a href="#" class="sidebar-profile">
+      <div class="sidebar-avatar">AJ</div>
+      <span class="sidebar-profile-name">Alex Johnson</span>
+    </a>
+
+    <!-- Nav links -->
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon sidebar-icon--friends">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Friends</span>
+    </a>
+
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon sidebar-icon--memories">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.5 14.5h-1v-5h-1v-1h2v6zm0-8h-1V7h1v1.5z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Memories</span>
+    </a>
+
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon sidebar-icon--saved">
+        <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Saved</span>
+    </a>
+
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon sidebar-icon--groups">
+        <svg viewBox="0 0 24 24"><path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Groups</span>
+    </a>
+
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon sidebar-icon--marketplace">
+        <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Marketplace</span>
+    </a>
+
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon sidebar-icon--video">
+        <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-5-6-7 4V7z"/></svg>
+      </div>
+      <span class="sidebar-link-text">Watch</span>
+    </a>
+
+    <button class="sidebar-see-more">
+      <div class="sidebar-icon" style="background:#E4E6EB; color:#050505;">
+        <svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+      </div>
+      <span class="sidebar-link-text">See more</span>
+    </button>
+
+    <hr class="sidebar-divider" />
+    <p class="sidebar-section-label">Your shortcuts</p>
+
+    <a href="#" class="sidebar-link">
+      <div class="sidebar-icon" style="background:#E8F4FD; color:#1877F2;">
+        <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18V17h2v-4.82L9 13.35V17c0 1.66 2.69 3 6 3s6-1.34 6-3v-3.65l2-1.17V17h2V9L12 3z"/></svg>
+      </div>
+      <span class="sidebar-link-text">HangHub Group</span>
+    </a>
+
+    <hr class="sidebar-divider" />
+    <div class="sidebar-footer">
+      <a href="#">Privacy</a> <a href="#">Terms</a> <a href="#">Advertising</a>
+      <a href="#">Cookies</a> <a href="#">More</a> ·
+      <br/>HangHub &copy; 2026
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN FEED ─────────────────────────────────────────────── -->
+  <main class="main-feed" id="mainFeed" role="main">
+
+    <!-- Stories -->
+    <div class="stories-card" role="region" aria-label="Stories">
+      <div class="stories-scroll">
+
+        <!-- Add story -->
+        <div class="story-card story-card--add" role="button" aria-label="Add to your story">
+          <div class="story-card-bg story-bg--blue" style="opacity:.18;"></div>
+          <div class="story-add-btn" aria-hidden="true">+</div>
+          <div class="story-card--add-bottom">
+            <span>Add to Story</span>
+          </div>
+        </div>
+
+        <!-- Friend stories -->
+        <div class="story-card" role="button" aria-label="Jake M.'s story">
+          <div class="story-card-bg story-bg--blue"></div>
+          <div class="story-card-overlay"></div>
+          <div class="story-avatar" style="background:#5B8DEF;">JM</div>
+          <div class="story-emoji" aria-hidden="true">🎉</div>
+          <div class="story-name">Jake M.</div>
+        </div>
+
+        <div class="story-card" role="button" aria-label="Sarah K.'s story">
+          <div class="story-card-bg story-bg--purple"></div>
+          <div class="story-card-overlay"></div>
+          <div class="story-avatar" style="background:#7E57C2;">SK</div>
+          <div class="story-emoji" aria-hidden="true">☕</div>
+          <div class="story-name">Sarah K.</div>
+        </div>
+
+        <div class="story-card" role="button" aria-label="Marcus D.'s story">
+          <div class="story-card-bg story-bg--orange"></div>
+          <div class="story-card-overlay"></div>
+          <div class="story-avatar" style="background:#FF7043;">MD</div>
+          <div class="story-emoji" aria-hidden="true">🎮</div>
+          <div class="story-name">Marcus D.</div>
+        </div>
+
+        <div class="story-card" role="button" aria-label="Lisa T.'s story">
+          <div class="story-card-bg story-bg--teal"></div>
+          <div class="story-card-overlay"></div>
+          <div class="story-avatar" style="background:#00ACC1;">LT</div>
+          <div class="story-emoji" aria-hidden="true">🌿</div>
+          <div class="story-name">Lisa T.</div>
+        </div>
+
+        <div class="story-card" role="button" aria-label="Devon R.'s story">
+          <div class="story-card-bg story-bg--pink"></div>
+          <div class="story-card-overlay"></div>
+          <div class="story-avatar" style="background:#E91E8C;">DR</div>
+          <div class="story-emoji" aria-hidden="true">🚗</div>
+          <div class="story-name">Devon R.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Create post -->
+    <div class="create-post-card">
+      <div class="create-post-top">
+        <div class="create-post-avatar" aria-hidden="true">AJ</div>
+        <button class="create-post-input" aria-label="What's on your mind, Alex?">
+          What's on your mind, Alex?
+        </button>
+      </div>
+      <hr class="create-post-divider" />
+      <div class="create-post-actions">
+        <button class="create-action-btn create-action-btn--video">
+          <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+          Live video
+        </button>
+        <button class="create-action-btn create-action-btn--photo">
+          <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+          Photo/video
+        </button>
+        <button class="create-action-btn create-action-btn--feeling">
+          <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+          Feeling/activity
+        </button>
+      </div>
+    </div>
+
+    <!-- ── POST 1 — HangHub Welcome ──────────────────────────── -->
+    <article class="post-card" aria-label="Post by HangHub">
+      <div class="post-header">
+        <a href="#" class="post-avatar" style="background:var(--blue);" aria-hidden="true">
+          <svg viewBox="0 0 30 30" style="width:22px;height:22px;fill:white;transform:translateX(1px);">
+            <path d="M17.5 2C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5C16 8.4 16.6 8 17.5 8H22V3C21 2.3 19.5 2 17.5 2Z"/>
+          </svg>
+        </a>
+        <div class="post-meta">
+          <a href="#" class="post-name">HangHub</a>
+          <div class="post-time-row">
+            <span class="post-time">Just now</span>
+            <svg class="post-privacy-icon" viewBox="0 0 24 24" aria-label="Public"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+          </div>
+        </div>
+        <button class="post-more-btn" aria-label="More options">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+      <div class="post-body">
+        <p class="post-text">🎉 Welcome to <strong>HangHub!</strong> Your private corner of the internet — built for you and the people that actually matter. You made it in. Now make yourself at home. Share, laugh, hang out. This is your space. 🏠✨</p>
+      </div>
+      <div class="post-reactions">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="reaction-emojis">
+            <div class="reaction-emoji-icon reaction-emoji-icon--like">👍</div>
+            <div class="reaction-emoji-icon reaction-emoji-icon--heart">❤️</div>
+            <div class="reaction-emoji-icon reaction-emoji-icon--haha">🎉</div>
+          </div>
+          <span class="reaction-count">157</span>
+        </div>
+        <div class="reaction-right">
+          <span>41 comments</span>
+          <span>12 shares</span>
+        </div>
+      </div>
+      <hr class="post-action-divider" />
+      <div class="post-actions">
+        <div class="post-action-like-wrap">
+          <button class="post-action-btn" aria-label="Like">
+            <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span class="like-label">Like</span>
+          </button>
+          <div class="reaction-popup" aria-hidden="true">
+            <button class="reaction-btn" data-label="Like" aria-label="Like">👍</button>
+            <button class="reaction-btn" data-label="Love" aria-label="Love">❤️</button>
+            <button class="reaction-btn" data-label="Haha" aria-label="Haha">😂</button>
+            <button class="reaction-btn" data-label="Wow" aria-label="Wow">😮</button>
+            <button class="reaction-btn" data-label="Sad" aria-label="Sad">😢</button>
+            <button class="reaction-btn" data-label="Angry" aria-label="Angry">😡</button>
+          </div>
+        </div>
+        <button class="post-action-btn post-action-comment" aria-label="Comment">
+          <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+          Comment
+        </button>
+        <button class="post-action-btn post-action-share" aria-label="Share">
+          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          Share
+        </button>
+      </div>
+      <div class="comment-section">
+        <div class="comment-list"></div>
+        <div class="comment-input-row">
+          <div class="comment-input-avatar">AJ</div>
+          <input type="text" class="comment-input" placeholder="Write a comment…" aria-label="Write a comment" />
+        </div>
+      </div>
+    </article>
+
+    <!-- ── POST 2 — Alex Johnson ──────────────────────────────── -->
+    <article class="post-card" aria-label="Post by Alex Johnson">
+      <div class="post-header">
+        <a href="#" class="post-avatar" style="background:#5B8DEF;" aria-hidden="true">AJ</a>
+        <div class="post-meta">
+          <a href="#" class="post-name">Alex Johnson</a>
+          <div class="post-time-row">
+            <span class="post-time">2h</span>
+            <svg class="post-privacy-icon" viewBox="0 0 24 24" aria-label="Friends"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </div>
+        </div>
+        <button class="post-more-btn" aria-label="More options">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+      <div class="post-body">
+        <p class="post-text">Just wrapped up an insane game night with the crew 🎮🔥 Someone's been hiding their UNO skills this whole time... you know who you are 😂 Next week same time, and no mercy!</p>
+        <div class="post-img-placeholder" style="background:linear-gradient(135deg,#1565C0,#42A5F5,#0D47A1)" role="img" aria-label="Gaming night photo">
+          🎮
+        </div>
+      </div>
+      <div class="post-reactions">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="reaction-emojis">
+            <div class="reaction-emoji-icon reaction-emoji-icon--like">👍</div>
+            <div class="reaction-emoji-icon reaction-emoji-icon--haha">😂</div>
+          </div>
+          <span class="reaction-count">54</span>
+        </div>
+        <div class="reaction-right"><span>12 comments</span><span>3 shares</span></div>
+      </div>
+      <hr class="post-action-divider" />
+      <div class="post-actions">
+        <div class="post-action-like-wrap">
+          <button class="post-action-btn" aria-label="Like">
+            <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span class="like-label">Like</span>
+          </button>
+          <div class="reaction-popup" aria-hidden="true">
+            <button class="reaction-btn" data-label="Like">👍</button>
+            <button class="reaction-btn" data-label="Love">❤️</button>
+            <button class="reaction-btn" data-label="Haha">😂</button>
+            <button class="reaction-btn" data-label="Wow">😮</button>
+            <button class="reaction-btn" data-label="Sad">😢</button>
+            <button class="reaction-btn" data-label="Angry">😡</button>
+          </div>
+        </div>
+        <button class="post-action-btn post-action-comment" aria-label="Comment">
+          <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+          Comment
+        </button>
+        <button class="post-action-btn post-action-share" aria-label="Share">
+          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          Share
+        </button>
+      </div>
+      <div class="comment-section">
+        <div class="comment-list">
+          <div class="comment-item">
+            <div class="comment-avatar" style="background:#7E57C2;">SK</div>
+            <div class="comment-bubble">
+              <span class="comment-name">Sarah K.</span>
+              <span class="comment-text">I said nothing 😇</span>
+            </div>
+          </div>
+          <div class="comment-item">
+            <div class="comment-avatar" style="background:#FF7043;">MD</div>
+            <div class="comment-bubble">
+              <span class="comment-name">Marcus D.</span>
+              <span class="comment-text">We all know who it was 💀 Next week I'm ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="comment-input-row">
+          <div class="comment-input-avatar">AJ</div>
+          <input type="text" class="comment-input" placeholder="Write a comment…" aria-label="Write a comment" />
+        </div>
+      </div>
+    </article>
+
+    <!-- ── POST 3 — Maya Chen ─────────────────────────────────── -->
+    <article class="post-card" aria-label="Post by Maya Chen">
+      <div class="post-header">
+        <a href="#" class="post-avatar" style="background:#E91E8C;" aria-hidden="true">MC</a>
+        <div class="post-meta">
+          <a href="#" class="post-name">Maya Chen</a>
+          <div class="post-time-row">
+            <span class="post-time">4h</span>
+            <svg class="post-privacy-icon" viewBox="0 0 24 24" aria-label="Public"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+          </div>
+        </div>
+        <button class="post-more-btn" aria-label="More options">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+      <div class="post-body">
+        <div class="post-img-placeholder" style="background:linear-gradient(135deg,#FF6B35,#F7B928,#FF8C42)" role="img" aria-label="Sunset photo">
+          🌅
+        </div>
+        <p class="post-text" style="margin-top:10px;">Golden hour hits different when you're out here with good company ✨</p>
+      </div>
+      <div class="post-reactions">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="reaction-emojis">
+            <div class="reaction-emoji-icon reaction-emoji-icon--like">👍</div>
+            <div class="reaction-emoji-icon reaction-emoji-icon--heart">❤️</div>
+            <div class="reaction-emoji-icon reaction-emoji-icon--wow">😮</div>
+          </div>
+          <span class="reaction-count">181</span>
+        </div>
+        <div class="reaction-right"><span>23 comments</span><span>5 shares</span></div>
+      </div>
+      <hr class="post-action-divider" />
+      <div class="post-actions">
+        <div class="post-action-like-wrap">
+          <button class="post-action-btn" aria-label="Like">
+            <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span class="like-label">Like</span>
+          </button>
+          <div class="reaction-popup" aria-hidden="true">
+            <button class="reaction-btn" data-label="Like">👍</button>
+            <button class="reaction-btn" data-label="Love">❤️</button>
+            <button class="reaction-btn" data-label="Haha">😂</button>
+            <button class="reaction-btn" data-label="Wow">😮</button>
+            <button class="reaction-btn" data-label="Sad">😢</button>
+            <button class="reaction-btn" data-label="Angry">😡</button>
+          </div>
+        </div>
+        <button class="post-action-btn post-action-comment" aria-label="Comment">
+          <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+          Comment
+        </button>
+        <button class="post-action-btn post-action-share" aria-label="Share">
+          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          Share
+        </button>
+      </div>
+      <div class="comment-section">
+        <div class="comment-list"></div>
+        <div class="comment-input-row">
+          <div class="comment-input-avatar">AJ</div>
+          <input type="text" class="comment-input" placeholder="Write a comment…" aria-label="Write a comment" />
+        </div>
+      </div>
+    </article>
+
+    <!-- ── POST 4 — Ryan Williams ─────────────────────────────── -->
+    <article class="post-card" aria-label="Post by Ryan Williams">
+      <div class="post-header">
+        <a href="#" class="post-avatar" style="background:#43A047;" aria-hidden="true">RW</a>
+        <div class="post-meta">
+          <a href="#" class="post-name">Ryan Williams</a>
+          <div class="post-time-row">
+            <span class="post-time">Yesterday at 9:15 PM</span>
+            <svg class="post-privacy-icon" viewBox="0 0 24 24" aria-label="Friends"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </div>
+        </div>
+        <button class="post-more-btn" aria-label="More options">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+      <div class="post-body">
+        <p class="post-text post-text--large">Anyone watching the match tonight? 🏆 This season has been absolutely wild — drop a 🙋‍♂️ below if you're in!</p>
+      </div>
+      <div class="post-reactions">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <div class="reaction-emojis">
+            <div class="reaction-emoji-icon reaction-emoji-icon--like">👍</div>
+            <div class="reaction-emoji-icon reaction-emoji-icon--haha">😂</div>
+          </div>
+          <span class="reaction-count">74</span>
+        </div>
+        <div class="reaction-right"><span>31 comments</span><span>7 shares</span></div>
+      </div>
+      <hr class="post-action-divider" />
+      <div class="post-actions">
+        <div class="post-action-like-wrap">
+          <button class="post-action-btn" aria-label="Like">
+            <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span class="like-label">Like</span>
+          </button>
+          <div class="reaction-popup" aria-hidden="true">
+            <button class="reaction-btn" data-label="Like">👍</button>
+            <button class="reaction-btn" data-label="Love">❤️</button>
+            <button class="reaction-btn" data-label="Haha">😂</button>
+            <button class="reaction-btn" data-label="Wow">😮</button>
+            <button class="reaction-btn" data-label="Sad">😢</button>
+            <button class="reaction-btn" data-label="Angry">😡</button>
+          </div>
+        </div>
+        <button class="post-action-btn post-action-comment" aria-label="Comment">
+          <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+          Comment
+        </button>
+        <button class="post-action-btn post-action-share" aria-label="Share">
+          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          Share
+        </button>
+      </div>
+      <div class="comment-section">
+        <div class="comment-list">
+          <div class="comment-item">
+            <div class="comment-avatar" style="background:#5B8DEF;">JM</div>
+            <div class="comment-bubble">
+              <span class="comment-name">Jake M.</span>
+              <span class="comment-text">🙋‍♂️🙋‍♂️ already got snacks ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="comment-input-row">
+          <div class="comment-input-avatar">AJ</div>
+          <input type="text" class="comment-input" placeholder="Write a comment…" aria-label="Write a comment" />
+        </div>
+      </div>
+    </article>
+
+  </main><!-- /main-feed -->
+
+  <!-- ── RIGHT SIDEBAR ────────────────────────────────────────── -->
+  <aside class="sidebar-right" aria-label="Suggestions and contacts">
+
+    <!-- People you may know -->
+    <div class="right-card people-card">
+      <div class="people-header">
+        <span class="people-header-title">People you may know</span>
+        <span class="people-see-all">See all</span>
+      </div>
+
+      <div class="people-item">
+        <div class="people-item-avatar" style="background:#FF7043;">TB</div>
+        <div class="people-item-info">
+          <div class="people-item-name">Tom B.</div>
+          <div class="people-item-mutual">
+            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            3 mutual friends
+          </div>
+          <button class="btn-add-friend">+ Add Friend</button>
+        </div>
+      </div>
+
+      <div class="people-item">
+        <div class="people-item-avatar" style="background:#9C27B0;">ES</div>
+        <div class="people-item-info">
+          <div class="people-item-name">Emma S.</div>
+          <div class="people-item-mutual">
+            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            5 mutual friends
+          </div>
+          <button class="btn-add-friend">+ Add Friend</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contacts -->
+    <div class="right-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px;">
+        <span class="right-card-title" style="margin:0;">Contacts</span>
+        <div style="display:flex;gap:4px;">
+          <button style="background:none;border:none;cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;" title="Search contacts">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#65676B"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <a href="#" class="contact-item">
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" style="background:#5B8DEF;">JM</div>
+          <div class="contact-online-dot"></div>
+        </div>
+        <span class="contact-name">Jake Morrison</span>
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" style="background:#7E57C2;">SK</div>
+          <div class="contact-online-dot"></div>
+        </div>
+        <span class="contact-name">Sarah Kim</span>
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" style="background:#FF7043;">MD</div>
+          <div class="contact-online-dot"></div>
+        </div>
+        <span class="contact-name">Marcus Davis</span>
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" style="background:#E91E8C;">DR</div>
+          <div class="contact-online-dot"></div>
+        </div>
+        <span class="contact-name">Devon Reed</span>
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" style="background:#FF8F00;">LT</div>
+          <!-- No dot = offline -->
+        </div>
+        <span class="contact-name" style="color:#65676B;">Lisa Torres</span>
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" style="background:#43A047;">CP</div>
+          <div class="contact-online-dot"></div>
+        </div>
+        <span class="contact-name">Chris Parker</span>
+      </a>
+    </div>
+
+    <!-- Sponsored -->
+    <div class="right-card">
+      <p class="right-card-title">Sponsored</p>
+      <div class="sponsored-item">
+        <div class="sponsored-img">
+          <div class="sponsored-img-inner" style="background:linear-gradient(135deg,#43A047,#A5D6A7);display:flex;align-items:center;justify-content:center;font-size:36px;">🎵</div>
+        </div>
+        <div class="sponsored-text">
+          <strong>HangTunes</strong>
+          Share your playlist with friends
+          <a href="#">hangtunes.app</a>
+          <span class="sponsored-label">Sponsored</span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div><!-- /home-layout -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     MOBILE BOTTOM TAB BAR
+════════════════════════════════════════════════════════════ -->
+<nav class="mob-bottom-bar" aria-label="Mobile navigation">
+  <a href="home.html" class="mob-tab active" aria-label="Home" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </a>
+  <a href="#" class="mob-tab" aria-label="Friends">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+  </a>
+  <a href="#" class="mob-tab" aria-label="Watch">
+    <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-5-6-7 4V7z"/></svg>
+  </a>
+  <a href="#" class="mob-tab" aria-label="Notifications" style="position:relative;">
+    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    <span class="notif-badge" style="top:6px;right:16px;">3</span>
+  </a>
+  <a href="#" class="mob-tab" id="logoutBtnMob" aria-label="Menu">
+    <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+  </a>
+</nav>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     CREATE POST MODAL
+════════════════════════════════════════════════════════════ -->
+<div class="create-modal" id="createPostModal" role="dialog" aria-modal="true" aria-label="Create post">
+  <div class="create-modal-card">
+    <div class="create-modal-header">
+      <h2 class="create-modal-title">Create post</h2>
+      <button class="create-modal-close" id="closePostModal" aria-label="Close">✕</button>
+    </div>
+    <div class="create-modal-user">
+      <div class="create-modal-avatar">AJ</div>
+      <div>
+        <div class="create-modal-name">Alex Johnson</div>
+        <div class="create-modal-privacy">🌍 Public</div>
+      </div>
+    </div>
+    <textarea id="postTextarea" placeholder="What's on your mind, Alex?" aria-label="Post content"></textarea>
+    <div class="create-modal-footer">
+      <button class="post-submit-btn" id="postSubmitBtn">Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- Post template (cloned when user posts) -->
+<template id="postTemplate">
+  <article class="post-card">
+    <div class="post-header">
+      <a href="#" class="post-avatar" style="background:#5B8DEF;" aria-hidden="true">AJ</a>
+      <div class="post-meta">
+        <a href="#" class="post-name">Alex Johnson</a>
+        <div class="post-time-row">
+          <span class="post-time">Just now</span>
+          <svg class="post-privacy-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="post-body">
+      <p class="post-text"></p>
+    </div>
+    <div class="post-reactions">
+      <div style="display:flex;align-items:center;gap:4px;">
+        <div class="reaction-emojis"></div>
+        <span class="reaction-count">0</span>
+      </div>
+      <div class="reaction-right"><span>0 comments</span><span>0 shares</span></div>
+    </div>
+    <hr class="post-action-divider" />
+    <div class="post-actions">
+      <div class="post-action-like-wrap">
+        <button class="post-action-btn" aria-label="Like">
+          <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+          <span class="like-label">Like</span>
+        </button>
+      </div>
+      <button class="post-action-btn post-action-comment" aria-label="Comment">
+        <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+        Comment
+      </button>
+      <button class="post-action-btn post-action-share" aria-label="Share">
+        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+        Share
+      </button>
+    </div>
+    <div class="comment-section">
+      <div class="comment-list"></div>
+      <div class="comment-input-row">
+        <div class="comment-input-avatar">AJ</div>
+        <input type="text" class="comment-input" placeholder="Write a comment…" aria-label="Write a comment" />
+      </div>
+    </div>
+  </article>
+</template>
+
+<script src="js/main.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

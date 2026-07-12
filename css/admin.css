@@ -1,0 +1,330 @@
+/* ================================================================
+   HANGHUB  —  Admin Panel Styles
+   css/admin.css  |  Linked by admin.html only
+   ================================================================ */
+
+body.admin-body {
+  background: #F0F2F5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Admin nav bar ─────────────────────────────────────────────── */
+.admin-nav {
+  background: #1C1E21;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+.admin-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.admin-nav-brand .hh-logo-icon { width: 32px; height: 32px; }
+.admin-nav-brand .hh-logo-icon svg { width: 20px; height: 20px; }
+.admin-nav-wordmark { color: white; font-size: 16px; font-weight: 700; }
+.admin-nav-tag {
+  background: #F44336;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.admin-nav-user { color: #B0B3B8; font-size: 14px; }
+
+/* ── Admin layout ─────────────────────────────────────────────── */
+.admin-main {
+  flex: 1;
+  padding: 32px 24px;
+  max-width: 880px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ── Login gate ───────────────────────────────────────────────── */
+.admin-login-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+  padding: 36px 32px;
+  max-width: 400px;
+  margin: 80px auto 0;
+  text-align: center;
+}
+
+.admin-login-card h1 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.admin-login-card p {
+  font-size: 14px;
+  color: #65676B;
+  margin-bottom: 24px;
+}
+
+.admin-lock-icon {
+  width: 56px; height: 56px;
+  background: #FFF3CD;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.admin-lock-icon svg { width: 28px; height: 28px; fill: #F4830A; }
+
+/* ── Admin panel (after login) ────────────────────────────────── */
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
+.admin-login-screen { display: block; }
+.admin-login-screen.hidden { display: none; }
+
+/* ── Stat cards row ───────────────────────────────────────────── */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #65676B;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: #050505;
+  line-height: 1;
+}
+
+.stat-value.pending-color { color: #F4830A; }
+.stat-value.approved-color { color: #31A24C; }
+.stat-value.expired-color  { color: #F44336; }
+
+/* ── Pending approvals table ──────────────────────────────────── */
+.admin-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #050505;
+}
+
+.pending-table-wrap {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.pending-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pending-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: #65676B;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #E4E6EB;
+  background: #F8F9FA;
+}
+
+.pending-table td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #050505;
+  border-bottom: 1px solid #F0F2F5;
+  vertical-align: middle;
+}
+
+.pending-table tr:last-child td { border-bottom: none; }
+.pending-table tr:hover td { background: #F8F9FA; }
+
+/* User cell */
+.td-user { display: flex; align-items: center; gap: 10px; }
+.td-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+.td-name { font-weight: 600; }
+.td-email { font-size: 12px; color: #65676B; }
+
+/* Timer cell */
+.td-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 15px;
+}
+.td-timer.urgent { color: #F44336; }
+.td-timer.safe   { color: #31A24C; }
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.status-badge--pending  { background: #FFF3CD; color: #856404; }
+.status-badge--approved { background: #D4EDDA; color: #155724; }
+.status-badge--expired  { background: #F8D7DA; color: #721C24; }
+
+/* Action buttons in table */
+.btn-approve {
+  padding: 8px 16px;
+  background: #31A24C;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  margin-right: 6px;
+}
+.btn-approve:hover { background: #289244; }
+.btn-approve:active { transform: scale(.97); }
+.btn-approve:disabled { background: #CDD0D4; cursor: not-allowed; }
+
+.btn-reject {
+  padding: 8px 16px;
+  background: transparent;
+  color: #F44336;
+  border: 1.5px solid #F44336;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.btn-reject:hover { background: #FEF0F0; }
+.btn-reject:active { transform: scale(.97); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+}
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+.empty-state p { color: #65676B; font-size: 15px; }
+
+/* Activity log */
+.log-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  overflow: hidden;
+}
+
+.log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #F0F2F5;
+}
+.log-item:last-child { border-bottom: none; }
+
+.log-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.log-dot--approved { background: #31A24C; }
+.log-dot--rejected { background: #F44336; }
+.log-dot--expired  { background: #65676B; }
+
+.log-text { font-size: 14px; color: #050505; line-height: 1.4; }
+.log-text span { font-weight: 600; }
+.log-time { font-size: 12px; color: #65676B; margin-top: 2px; }
+
+/* Refresh button */
+.btn-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #E7F3FF;
+  color: var(--blue);
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s;
+  margin-bottom: 16px;
+}
+.btn-refresh:hover { background: #d0e6ff; }
+.btn-refresh svg { width: 16px; height: 16px; fill: currentColor; }
+.btn-refresh.spinning svg { animation: spin .7s linear infinite; }
+
+/* Error message */
+.admin-error {
+  background: #FEF0F0;
+  border: 1px solid #F44336;
+  color: #C62828;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  display: none;
+}
+.admin-error.visible { display: block; }
+
+@media (max-width: 640px) {
+  .admin-stats { grid-template-columns: 1fr; }
+  .pending-table th:nth-child(3),
+  .pending-table td:nth-child(3) { display: none; }
+  .admin-main { padding: 16px 12px; }
+}

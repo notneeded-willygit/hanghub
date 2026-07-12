@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HangHub – Support Panel</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+
+<!-- ── Admin Nav ──────────────────────────────────────────────── -->
+<nav class="admin-nav" aria-label="Admin navigation">
+  <a href="index.html" class="admin-nav-brand" aria-label="Back to HangHub">
+    <div class="hh-logo-icon" style="width:32px;height:32px;">
+      <svg viewBox="0 0 30 30" style="width:20px;height:20px;fill:white;transform:translateX(2px);" aria-hidden="true">
+        <path d="M17.5 2C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5C16 8.4 16.6 8 17.5 8H22V3C21 2.3 19.5 2 17.5 2Z"/>
+      </svg>
+    </div>
+    <span class="admin-nav-wordmark">hanghub</span>
+    <span class="admin-nav-tag">Support Panel</span>
+  </a>
+  <span class="admin-nav-user" id="adminNavUser"></span>
+</nav>
+
+<main class="admin-main">
+
+  <!-- ════════════════════════════════════════════════════════════
+       LOGIN GATE  (shown until admin logs in)
+  ════════════════════════════════════════════════════════════ -->
+  <div id="adminLoginScreen" class="admin-login-screen">
+    <div class="admin-login-card">
+
+      <div class="admin-lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+        </svg>
+      </div>
+
+      <h1>Support Access</h1>
+      <p>Enter the support password to manage pending logins.</p>
+
+      <div id="adminError" class="admin-error" role="alert"></div>
+
+      <form id="adminLoginForm" novalidate>
+        <div class="field" style="margin-bottom:12px;">
+          <input
+            id="adminPassword"
+            class="input-light"
+            type="password"
+            placeholder="Support password"
+            aria-label="Support password"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+        <button type="submit" class="btn-primary-rect" id="adminLoginBtn">
+          Log in
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════
+       ADMIN PANEL  (shown after login)
+  ════════════════════════════════════════════════════════════ -->
+  <div id="adminPanel" class="admin-panel">
+
+    <!-- Stat cards -->
+    <div class="admin-stats">
+      <div class="stat-card">
+        <span class="stat-label">Awaiting Approval</span>
+        <span class="stat-value pending-color" id="statPending">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Approved Today</span>
+        <span class="stat-value approved-color" id="statApproved">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Expired Today</span>
+        <span class="stat-value expired-color" id="statExpired">—</span>
+      </div>
+    </div>
+
+    <!-- Pending logins table -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h2 class="admin-section-title" style="margin:0;">Pending Login Requests</h2>
+      <button class="btn-refresh" id="refreshBtn" aria-label="Refresh pending list">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        Refresh
+      </button>
+    </div>
+
+    <div class="pending-table-wrap">
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">✅</div>
+        <p>No pending login requests right now.</p>
+        <p style="font-size:13px;margin-top:4px;">This panel auto-refreshes every 5 seconds.</p>
+      </div>
+
+      <table class="pending-table" role="table" aria-label="Pending login requests">
+        <thead>
+          <tr>
+            <th scope="col">User</th>
+            <th scope="col">Time Remaining</th>
+            <th scope="col">Status</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody id="pendingTbody">
+          <!-- Populated by admin.js -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Activity log -->
+    <h2 class="admin-section-title">Recent Activity</h2>
+    <div class="log-card" id="activityLog">
+      <!-- Populated by admin.js -->
+      <div class="log-item">
+        <p style="color:#65676B;font-size:14px;">Loading activity…</p>
+      </div>
+    </div>
+
+  </div><!-- /admin-panel -->
+
+</main>
+
+<script src="js/main.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

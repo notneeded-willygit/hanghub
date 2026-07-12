@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HangHub – Create a new account</title>
+  <meta name="description" content="Sign up for HangHub — the social network for you and your crew." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     MOBILE SIGNUP VIEW  (dark theme, ≤ 768px)
+════════════════════════════════════════════════════════════ -->
+<div class="mob-signup-wrapper" id="mobSignupView" role="main">
+
+  <!-- Top bar -->
+  <header class="mob-signup-header">
+    <a href="index.html" aria-label="Back to HangHub">
+      <div class="hh-logo-icon" style="width:32px;height:32px;">
+        <svg viewBox="0 0 30 30" style="width:20px;height:20px;fill:white;transform:translateX(2px);" aria-hidden="true">
+          <path d="M17.5 2C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5C16 8.4 16.6 8 17.5 8H22V3C21 2.3 19.5 2 17.5 2Z"/>
+        </svg>
+      </div>
+    </a>
+    <h1>Create account</h1>
+  </header>
+
+  <!-- Body / form -->
+  <div class="mob-signup-body">
+
+    <h2>Join HangHub</h2>
+    <p class="mob-sub">It's quick and easy.</p>
+
+    <form id="mobSignupForm" novalidate>
+
+      <!-- Name row -->
+      <div class="mob-field-row">
+        <div class="field">
+          <input
+            id="mob-fname"
+            class="input-dark"
+            type="text"
+            autocomplete="given-name"
+            placeholder="First name"
+            aria-label="First name"
+            required
+          />
+        </div>
+        <div class="field">
+          <input
+            id="mob-lname"
+            class="input-dark"
+            type="text"
+            autocomplete="family-name"
+            placeholder="Last name"
+            aria-label="Last name"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Email or phone -->
+      <div class="field">
+        <input
+          id="mob-signup-email"
+          class="input-dark"
+          type="text"
+          inputmode="email"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Mobile number or email address"
+          aria-label="Mobile number or email address"
+          required
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <input
+          id="mob-signup-pw"
+          class="input-dark"
+          type="password"
+          autocomplete="new-password"
+          placeholder="New password"
+          aria-label="New password"
+          required
+        />
+        <button
+          type="button"
+          class="pw-toggle-btn pw-toggle-btn--dark"
+          id="mobSignupPwToggle"
+          aria-label="Show password"
+        >Show</button>
+      </div>
+
+      <!-- Birthday -->
+      <span class="mob-field-label">Birthday</span>
+      <div class="mob-bday-row">
+        <div class="field">
+          <select id="mob-bday-month" class="select-dark" aria-label="Birthday month" required>
+            <option value="" disabled selected>Month</option>
+          </select>
+        </div>
+        <div class="field">
+          <select id="mob-bday-day" class="select-dark" aria-label="Birthday day" required>
+            <option value="" disabled selected>Day</option>
+          </select>
+        </div>
+        <div class="field">
+          <select id="mob-bday-year" class="select-dark" aria-label="Birthday year" required>
+            <option value="" disabled selected>Year</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <span class="mob-field-label">Gender</span>
+      <div class="mob-gender-row">
+        <label class="mob-gender-option">
+          Female
+          <input type="radio" name="mob-gender" value="female" />
+        </label>
+        <label class="mob-gender-option">
+          Male
+          <input type="radio" name="mob-gender" value="male" />
+        </label>
+        <label class="mob-gender-option">
+          Custom
+          <input type="radio" name="mob-gender" value="custom" />
+        </label>
+      </div>
+
+      <!-- Terms -->
+      <p class="mob-terms">
+        By clicking Sign Up, you agree to our
+        <a href="#">Terms</a>, <a href="#">Privacy Policy</a> and
+        <a href="#">Cookies Policy</a>. You may receive SMS notifications
+        from us and can opt out at any time.
+      </p>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-green-rect" id="mobSignupBtn">
+        Sign Up
+      </button>
+
+    </form>
+
+    <!-- Back to login -->
+    <div style="text-align:center; margin-top:20px; padding-bottom:8px;">
+      <a href="index.html" style="color:var(--blue); font-size:14px; font-weight:600;">
+        Already have an account?
+      </a>
+    </div>
+
+  </div><!-- /mob-signup-body -->
+
+</div><!-- /mob-signup-wrapper -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     DESKTOP SIGNUP VIEW  (light theme, ≥ 769px)
+════════════════════════════════════════════════════════════ -->
+<div class="desk-signup-wrapper" id="deskSignupView" role="main">
+
+  <!-- Wordmark at top -->
+  <div class="desk-signup-top">
+    <a href="index.html" aria-label="Back to HangHub login">
+      <div class="hh-logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 30 30">
+          <path d="M17.5 2C13.5 2 11 4.8 11 9v3H8v5h3v11h5V17h4l0.7-5H16V9.5C16 8.4 16.6 8 17.5 8H22V3C21 2.3 19.5 2 17.5 2Z"/>
+        </svg>
+      </div>
+    </a>
+    <span class="hh-wordmark">hanghub</span>
+  </div>
+
+  <!-- Signup card -->
+  <div class="signup-card">
+
+    <div class="signup-card__head">
+      <h1 class="signup-card__title">Create a new account</h1>
+      <p class="signup-card__sub">It's quick and easy.</p>
+    </div>
+
+    <hr class="divider-line" />
+
+    <form id="deskSignupForm" novalidate>
+
+      <!-- First + Last name -->
+      <div class="field-row">
+        <div class="field">
+          <input
+            id="desk-fname"
+            class="input-light input-light--sm"
+            type="text"
+            autocomplete="given-name"
+            placeholder="First name"
+            aria-label="First name"
+            required
+          />
+        </div>
+        <div class="field">
+          <input
+            id="desk-lname"
+            class="input-light input-light--sm"
+            type="text"
+            autocomplete="family-name"
+            placeholder="Last name (optional)"
+            aria-label="Last name"
+          />
+        </div>
+      </div>
+
+      <!-- Email or phone -->
+      <div class="field">
+        <input
+          id="desk-signup-email"
+          class="input-light input-light--sm"
+          type="text"
+          inputmode="email"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Mobile number or email address"
+          aria-label="Mobile number or email address"
+          required
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <input
+          id="desk-signup-pw"
+          class="input-light input-light--sm"
+          type="password"
+          autocomplete="new-password"
+          placeholder="New password"
+          aria-label="New password"
+          required
+        />
+        <button
+          type="button"
+          class="pw-toggle-btn pw-toggle-btn--light"
+          id="deskSignupPwToggle"
+          aria-label="Show password"
+        >Show</button>
+      </div>
+
+      <!-- Birthday -->
+      <span class="field-label">Birthday</span>
+      <div class="bday-row">
+        <div class="field">
+          <select id="desk-bday-month" class="select-light" aria-label="Birthday month" required>
+            <option value="" disabled selected>Month</option>
+          </select>
+        </div>
+        <div class="field">
+          <select id="desk-bday-day" class="select-light" aria-label="Birthday day" required>
+            <option value="" disabled selected>Day</option>
+          </select>
+        </div>
+        <div class="field">
+          <select id="desk-bday-year" class="select-light" aria-label="Birthday year" required>
+            <option value="" disabled selected>Year</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <span class="field-label">Gender</span>
+      <div class="gender-row">
+        <label class="gender-option">
+          Female
+          <input type="radio" name="desk-gender" value="female" />
+        </label>
+        <label class="gender-option">
+          Male
+          <input type="radio" name="desk-gender" value="male" />
+        </label>
+        <label class="gender-option">
+          Custom
+          <input type="radio" name="desk-gender" value="custom" />
+        </label>
+      </div>
+
+      <!-- Terms -->
+      <p class="terms-text">
+        By clicking Sign Up, you agree to our
+        <a href="#">Terms</a>, <a href="#">Privacy Policy</a> and
+        <a href="#">Cookies Policy</a>.
+        You may receive SMS notifications from us and can opt out at any time.
+      </p>
+
+      <!-- Submit -->
+      <button type="submit" class="btn-green-rect" id="deskSignupBtn">
+        Sign Up
+      </button>
+
+    </form>
+
+    <!-- Already have account -->
+    <div class="signin-row">
+      <a href="index.html">Already have an account?</a>
+    </div>
+
+  </div><!-- /signup-card -->
+
+</div><!-- /desk-signup-wrapper -->
+
+<script src="js/main.js"></script>
+</body>
+</html>
