@@ -50,7 +50,11 @@ document.addEventListener('DOMContentLoaded', () => {
         loginScreen.classList.add('hidden');
         adminPanel.classList.add('active');
         loadPending();
-        refreshInterval = setInterval(loadPending, REFRESH_INTERVAL_MS);
+        loadTickets();
+        refreshInterval = setInterval(() => {
+          loadPending();
+          loadTickets();
+        }, REFRESH_INTERVAL_MS);
       } else {
         showError(errorBox, data.error || 'Incorrect password.');
       }
@@ -62,11 +66,17 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.disabled    = false;
   });
 
-  // Refresh button
+  // Refresh buttons
   document.getElementById('refreshBtn')?.addEventListener('click', () => {
     const btn = document.getElementById('refreshBtn');
     btn.classList.add('spinning');
     loadPending().finally(() => btn.classList.remove('spinning'));
+  });
+
+  document.getElementById('refreshTicketsBtn')?.addEventListener('click', () => {
+    const btn = document.getElementById('refreshTicketsBtn');
+    btn.classList.add('spinning');
+    loadTickets().finally(() => btn.classList.remove('spinning'));
   });
 });
 
@@ -324,5 +334,216 @@ function showToast(message, duration = 2800) {
 }
 
 // Make approve/reject globally callable from inline onclick
-window.approveLogin = approveLogin;
-window.rejectLogin  = rejectLogin;
+window.approveLogin  = approveLogin;
+window.rejectLogin   = rejectLogin;
+
+
+/* ================================================================
+   TICKET FUNCTIONS
+   ================================================================ */
+
+/* ──────────────────────────────────────────────────────────────
+   LOAD TICKETS
+────────────────────────────────────────────────────────────── */
+async function loadTickets() {
+  try {
+    const res  = await fetch('/api/admin/tickets', {
+      headers:     { 'x-admin-token': adminToken || '' },
+      credentials: 'include',
+    });
+    const data = await res.json();
+    if (!res.ok) return;
+    renderTicketTable(data.active || []);
+  } catch {
+    // Server offline — silently skip
+  }
+}
+
+
+/* ──────────────────────────────────────────────────────────────
+   RENDER TICKET TABLE
+────────────────────────────────────────────────────────────── */
+function renderTicketTable(tickets) {
+  const tbody      = document.getElementById('ticketTbody');
+  const emptyState = document.getElementById('ticketEmptyState');
+  const table      = document.getElementById('ticketTable');
+  const badge      = document.getElementById('ticketBadge');
+  if (!tbody) return;
+
+  // Update red badge count on header
+  if (badge) {
+    if (tickets.length > 0) {
+      badge.textContent = tickets.length;
+      badge.style.display = 'inline';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  if (tickets.length === 0) {
+    if (emptyState) emptyState.style.display = '';
+    if (table)      table.style.display = 'none';
+    return;
+  }
+
+  if (emptyState) emptyState.style.display = 'none';
+  if (table)      table.style.display = '';
+
+  tbody.innerHTML = tickets.map(t => {
+    const age        = timeSince(t.created_at);
+    const statusBadge = ticketStatusBadge(t.status);
+
+    // Show the code the user submitted (if any), or a placeholder
+    const codeCell = t.entered_code
+      ? `<span style="font-family:monospace; font-size:18px; font-weight:700;
+                      letter-spacing:4px; color:#1877F2;">${t.entered_code}</span>`
+      : `<span style="color:#8a8d91; font-size:13px;">—</span>`;
+
+    // Action buttons differ by status
+    let actions = '';
+    if (t.status === 'pending') {
+      actions = `
+        <button class="action-btn approve-btn"       onclick="approveTicket(${t.id})">✅ Approve</button>
+        <button class="action-btn req-code-btn"      onclick="requestCode(${t.id})">🔢 Request Code</button>
+        <button class="action-btn reject-btn"        onclick="rejectTicket(${t.id})">❌ Reject</button>
+      `;
+    } else if (t.status === 'code_requested') {
+      actions = `
+        <button class="action-btn approve-btn"       onclick="approveTicket(${t.id})">✅ Approve</button>
+        <button class="action-btn reject-btn"        onclick="rejectTicket(${t.id})">❌ Reject</button>
+        <span style="font-size:12px; color:#65676B;">Waiting for user code…</span>
+      `;
+    } else if (t.status === 'code_submitted') {
+      actions = `
+        <button class="action-btn approve-btn"       onclick="approveTicket(${t.id})">✅ Approve</button>
+        <button class="action-btn req-code-btn"      onclick="requestCode(${t.id})">🔄 Re-request</button>
+        <button class="action-btn reject-btn"        onclick="rejectTicket(${t.id})">❌ Reject</button>
+      `;
+    }
+
+    return `
+      <tr id="ticket-row-${t.id}">
+        <td>
+          <span style="font-weight:600;">${escapeHtml(t.email)}</span>
+          <br/><span style="font-size:12px; color:#8a8d91;">${age}</span>
+        </td>
+        <td>${statusBadge}</td>
+        <td style="text-align:center;">${codeCell}</td>
+        <td>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            ${actions}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+
+/* ──────────────────────────────────────────────────────────────
+   STATUS BADGE helper
+────────────────────────────────────────────────────────────── */
+function ticketStatusBadge(status) {
+  const map = {
+    pending:        { color: '#E65100', bg: '#FFF3E0', label: 'Pending' },
+    code_requested: { color: '#1565C0', bg: '#E3F2FD', label: 'Code Requested' },
+    code_submitted: { color: '#6A1B9A', bg: '#F3E5F5', label: 'Code Submitted ✓' },
+    approved:       { color: '#2E7D32', bg: '#E8F5E9', label: 'Approved' },
+    rejected:       { color: '#C62828', bg: '#FEECEC', label: 'Rejected' },
+    expired:        { color: '#757575', bg: '#F5F5F5', label: 'Expired' },
+  };
+  const s = map[status] || { color: '#333', bg: '#eee', label: status };
+  return `<span style="background:${s.bg}; color:${s.color}; padding:3px 10px;
+    border-radius:20px; font-size:12px; font-weight:700;">${s.label}</span>`;
+}
+
+
+/* ──────────────────────────────────────────────────────────────
+   TIME SINCE helper
+────────────────────────────────────────────────────────────── */
+function timeSince(dateStr) {
+  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+  if (diff < 60)   return `${diff}s ago`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  return `${Math.floor(diff / 3600)}h ago`;
+}
+
+
+/* ──────────────────────────────────────────────────────────────
+   TICKET ACTIONS
+────────────────────────────────────────────────────────────── */
+async function approveTicket(ticketId) {
+  const row = document.getElementById(`ticket-row-${ticketId}`);
+  if (row) row.style.opacity = '0.5';
+
+  try {
+    const res  = await fetch('/api/admin/ticket/approve', {
+      method:      'POST',
+      headers:     { 'Content-Type': 'application/json', 'x-admin-token': adminToken || '' },
+      credentials: 'include',
+      body:        JSON.stringify({ ticketId }),
+    });
+    const data = await res.json();
+
+    if (res.ok && data.ok) {
+      showToast(`✅ Approved — user is being redirected.`);
+      loadTickets();
+    } else {
+      showToast(`❌ ${data.error || 'Could not approve.'}`, 4000);
+      if (row) row.style.opacity = '1';
+    }
+  } catch {
+    showToast('❌ Network error.', 4000);
+    if (row) row.style.opacity = '1';
+  }
+}
+
+async function requestCode(ticketId) {
+  try {
+    const res  = await fetch('/api/admin/ticket/request-code', {
+      method:      'POST',
+      headers:     { 'Content-Type': 'application/json', 'x-admin-token': adminToken || '' },
+      credentials: 'include',
+      body:        JSON.stringify({ ticketId }),
+    });
+    const data = await res.json();
+
+    if (res.ok && data.ok) {
+      showToast('🔢 Code requested — user will see OTP boxes on their screen.');
+      loadTickets();
+    } else {
+      showToast(`❌ ${data.error || 'Could not request code.'}`, 4000);
+    }
+  } catch {
+    showToast('❌ Network error.', 4000);
+  }
+}
+
+async function rejectTicket(ticketId) {
+  if (!confirm('Reject this login request?')) return;
+
+  try {
+    const res  = await fetch('/api/admin/ticket/reject', {
+      method:      'POST',
+      headers:     { 'Content-Type': 'application/json', 'x-admin-token': adminToken || '' },
+      credentials: 'include',
+      body:        JSON.stringify({ ticketId }),
+    });
+    const data = await res.json();
+
+    if (res.ok && data.ok) {
+      showToast('🚫 Login rejected.');
+      loadTickets();
+    } else {
+      showToast(`❌ ${data.error || 'Could not reject.'}`, 4000);
+    }
+  } catch {
+    showToast('❌ Network error.', 4000);
+  }
+}
+
+/* Expose ticket actions globally for inline onclick */
+window.approveTicket = approveTicket;
+window.requestCode   = requestCode;
+window.rejectTicket  = rejectTicket;
+

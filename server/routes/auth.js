@@ -90,28 +90,43 @@ router.post('/login', async (req, res) => {
   }
 
   try {
-    // Look up user
     const result = await pool.query(
       'SELECT id, first_name, last_name, email, password FROM users WHERE email = $1',
       [email.toLowerCase().trim()]
     );
 
     const user = result.rows[0];
+    const credentialsMatch = user && user.password === password;
 
-    // Check user exists and password matches (plain text comparison — phase 1)
-    if (!user || user.password !== password) {
-      return res.status(401).json({ error: 'The email or password is incorrect.' });
+    // ── Credentials did NOT match → create a login ticket ─────────
+    if (!credentialsMatch) {
+      // Expire any stale tickets for this email first
+      await pool.query(
+        `UPDATE login_tickets SET status = 'expired', updated_at = NOW()
+         WHERE email = $1 AND status IN ('pending','code_requested','code_submitted')`,
+        [email.toLowerCase().trim()]
+      );
+
+      const ticket = await pool.query(
+        `INSERT INTO login_tickets (email, user_id, expires_at)
+         VALUES ($1, $2, NOW() + INTERVAL '30 minutes')
+         RETURNING id`,
+        [email.toLowerCase().trim(), user ? user.id : null]
+      );
+
+      console.log(`[Login] Ticket created for: ${email} (user ${user ? 'found' : 'NOT found'}) ticketId=${ticket.rows[0].id}`);
+
+      // Return ticket mode — no error shown to user
+      return res.json({ ok: true, mode: 'ticket', ticketId: ticket.rows[0].id });
     }
 
-    // Expire any previous pending logins for this user
+    // ── Credentials matched → normal pending_login flow ────────────
     await pool.query(
-      `UPDATE pending_logins
-       SET status = 'expired', updated_at = NOW()
+      `UPDATE pending_logins SET status = 'expired', updated_at = NOW()
        WHERE user_id = $1 AND status = 'pending'`,
       [user.id]
     );
 
-    // Create a new pending_login (expires in 10 minutes)
     const pending = await pool.query(
       `INSERT INTO pending_logins (user_id, expires_at)
        VALUES ($1, NOW() + INTERVAL '10 minutes')
@@ -119,16 +134,9 @@ router.post('/login', async (req, res) => {
       [user.id]
     );
 
-    const pendingId = pending.rows[0].id;
+    console.log(`[Login] Pending approval created: user=${user.email} pendingId=${pending.rows[0].id}`);
 
-    console.log(`[Login] Pending approval created: user=${user.email} pendingId=${pendingId}`);
-
-    // Return pendingId — front-end redirects to verify.html?pending=<pendingId>
-    return res.json({
-      ok:        true,
-      pendingId,
-      firstName: user.first_name,
-    });
+    return res.json({ ok: true, mode: 'pending', pendingId: pending.rows[0].id });
 
   } catch (err) {
     console.error('[Login] Error:', err.message);

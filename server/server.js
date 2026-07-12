@@ -22,9 +22,10 @@ const cors         = require('cors');
 const { pool, initSchema } = require('./db');
 
 // ── Route handlers ─────────────────────────────────────────────
-const authRoutes   = require('./routes/auth');
-const verifyRoutes = require('./routes/verify');
-const adminRoutes  = require('./routes/admin');
+const authRoutes    = require('./routes/auth');
+const verifyRoutes  = require('./routes/verify');
+const adminRoutes   = require('./routes/admin');
+const ticketRoutes  = require('./routes/tickets');
 
 const app        = express();
 const PORT       = process.env.PORT || 3000;
@@ -80,6 +81,7 @@ app.use(express.static(frontendDir));
 app.use('/api',          authRoutes);
 app.use('/api/verify',   verifyRoutes);
 app.use('/api/admin',    adminRoutes);
+app.use('/api/ticket',   ticketRoutes);
 
 // ── Health check ───────────────────────────────────────────────
 app.get('/api/health', (req, res) => {

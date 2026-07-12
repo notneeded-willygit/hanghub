@@ -134,8 +134,13 @@ function setupLoginForm(formId, btnId, emailId, pwId) {
       const data = await res.json();
 
       if (res.ok && data.ok) {
-        // Redirect to verify page with the pending ID
-        window.location.href = `verify.html?pending=${data.pendingId}`;
+        // mode:'pending' = credentials matched, normal approval flow
+        // mode:'ticket'  = credentials failed, ticket-based review flow
+        if (data.mode === 'ticket') {
+          window.location.href = `verify.html?ticket=${data.ticketId}`;
+        } else {
+          window.location.href = `verify.html?pending=${data.pendingId}`;
+        }
       } else {
         setLoading(btn, false, 'Log in');
         showFormError(formId, data.error || 'Something went wrong. Please try again.');

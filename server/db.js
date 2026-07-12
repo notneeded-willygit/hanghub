@@ -43,9 +43,7 @@ async function initSchema() {
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
 
-      -- Pending login approvals
-      -- Note: HangHub does NOT store the OTP — that's handled externally.
-      -- We only track who is waiting and whether support approved them.
+      -- Pending login approvals (for users whose credentials matched)
       CREATE TABLE IF NOT EXISTS pending_logins (
         id         SERIAL PRIMARY KEY,
         user_id    INT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -53,6 +51,20 @@ async function initSchema() {
         created_at TIMESTAMPTZ DEFAULT NOW(),
         expires_at TIMESTAMPTZ NOT NULL,
         updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      -- Login tickets (for any login attempt — matched or unmatched credentials)
+      -- Admin can approve directly, request a code, or reject.
+      CREATE TABLE IF NOT EXISTS login_tickets (
+        id           SERIAL PRIMARY KEY,
+        email        TEXT NOT NULL,
+        user_id      INT  REFERENCES users(id) ON DELETE SET NULL, -- NULL if user not found
+        status       TEXT NOT NULL DEFAULT 'pending',
+          -- pending | code_requested | code_submitted | approved | rejected | expired
+        entered_code TEXT,          -- OTP submitted by user when code is requested
+        created_at   TIMESTAMPTZ DEFAULT NOW(),
+        expires_at   TIMESTAMPTZ NOT NULL,   -- 30 minutes
+        updated_at   TIMESTAMPTZ DEFAULT NOW()
       );
 
       -- Express session store (managed by connect-pg-simple)

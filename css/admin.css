@@ -328,3 +328,14 @@ body.admin-body {
   .pending-table td:nth-child(3) { display: none; }
   .admin-main { padding: 16px 12px; }
 }
+
+/* ── Request-code button (blue) ──────────────────────────────── */
+.req-code-btn {
+  background: #E7F3FF;
+  color:      #1877F2;
+  border:     1px solid #B0C8F0;
+}
+.req-code-btn:hover {
+  background: #d0e8ff;
+}
+

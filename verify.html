@@ -23,10 +23,9 @@
     </a>
   </header>
 
-  <!-- Waiting content -->
-  <div class="verify-mob-body waiting-content">
+  <!-- ── PENDING SECTION (normal flow) ──────────────────────── -->
+  <div id="pendingSection" class="verify-mob-body waiting-content">
 
-    <!-- Animated envelope -->
     <div class="envelope-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24">
         <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
@@ -38,7 +37,6 @@
       A code was sent to your registered email address by our verification provider.
     </p>
 
-    <!-- Step-by-step instructions -->
     <div class="steps-container">
       <div class="instruction-box">
         <div class="step-num">1</div>
@@ -54,40 +52,99 @@
       </div>
     </div>
 
-    <!-- Countdown -->
     <div class="countdown-wrap">
       <span class="countdown-label">Code expires in</span>
-      <span class="countdown-value" id="mobCountdown" aria-live="polite">10:00</span>
+      <span class="countdown-value" id="pendingTimer" aria-live="polite">10:00</span>
     </div>
 
-    <!-- Status indicator -->
     <div class="status-row">
       <div class="status-dot" aria-hidden="true"></div>
-      <span class="status-text">Waiting for support approval…</span>
+      <span class="status-text" id="pendingStatus">Waiting for support approval…</span>
     </div>
 
-  </div><!-- /waiting-content -->
+  </div>
 
-  <!-- Expired state (hidden initially) -->
-  <div class="verify-mob-body expired-state" style="display:none;">
+  <!-- ── PENDING ERROR (expired / rejected) ─────────────────── -->
+  <div id="pendingErrorSection" class="verify-mob-body expired-state" style="display:none;">
     <div class="expired-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
       </svg>
     </div>
-    <h2 class="verify-mob-title" style="margin-top:12px;">Code Expired</h2>
-    <p class="verify-mob-sub">
-      The 10-minute window has passed. Please log in again to request a new verification.
-    </p>
+    <h2 class="verify-mob-title" style="margin-top:12px;">Login Unavailable</h2>
+    <p class="verify-mob-sub" id="pendingErrorMsg">An error occurred. Please try again.</p>
     <br/>
-    <a href="index.html" class="btn-primary-pill" style="max-width:360px; width:100%; margin-top:8px;">
-      Back to Login
-    </a>
+    <a href="index.html" class="btn-primary-pill" style="max-width:360px; width:100%; margin-top:8px;">Back to Login</a>
   </div>
 
-  <!-- Footer -->
+  <!-- ── TICKET SECTION (unmatched / unknown user) ──────────── -->
+  <div id="ticketSection" class="verify-mob-body" style="display:none;">
+
+    <!-- State: loading (default) -->
+    <div id="tState_loading" class="ticket-state" style="text-align:center;">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h1 class="verify-mob-title">Your login is loading</h1>
+      <p class="verify-mob-sub">Our support team is reviewing your request.<br/>This usually takes a few minutes — hang tight.</p>
+      <div class="status-row" style="justify-content:center; margin-top:20px;">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span class="status-text">Awaiting review…</span>
+      </div>
+    </div>
+
+    <!-- State: code_requested -->
+    <div id="tState_code_requested" class="ticket-state" style="display:none; text-align:center;">
+      <div class="otp-icon" aria-hidden="true">🔐</div>
+      <h1 class="verify-mob-title">Enter your code</h1>
+      <p class="verify-mob-sub">Support has requested a verification code.<br/>Check your email and enter it below.</p>
+      <div class="otp-row" role="group" aria-label="6-digit verification code">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+      </div>
+      <p id="otpError" class="otp-error" role="alert"></p>
+      <button class="btn-primary-pill" id="otpSubmitBtn" disabled style="max-width:340px; width:100%; margin-top:12px;">Submit Code</button>
+    </div>
+
+    <!-- State: code_submitted -->
+    <div id="tState_code_submitted" class="ticket-state" style="display:none; text-align:center;">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h1 class="verify-mob-title">Code received ✓</h1>
+      <p class="verify-mob-sub">Support is verifying your code now.<br/>This page will update automatically.</p>
+    </div>
+
+    <!-- State: approved -->
+    <div id="tState_approved" class="ticket-state" style="display:none; text-align:center;">
+      <div class="success-icon" aria-hidden="true">✅</div>
+      <h1 class="verify-mob-title">You're in!</h1>
+      <p class="verify-mob-sub">Redirecting you to your home feed…</p>
+    </div>
+
+    <!-- State: rejected -->
+    <div id="tState_rejected" class="ticket-state" style="display:none; text-align:center;">
+      <div class="expired-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <h2 class="verify-mob-title" style="margin-top:12px;">Not Approved</h2>
+      <p class="verify-mob-sub">Your login was not approved by support.<br/>Please contact us if you think this is a mistake.</p>
+      <a href="index.html" class="btn-primary-pill" style="max-width:360px; width:100%; margin-top:16px;">Back to Login</a>
+    </div>
+
+    <!-- State: expired -->
+    <div id="tState_expired" class="ticket-state" style="display:none; text-align:center;">
+      <div class="expired-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <h2 class="verify-mob-title" style="margin-top:12px;">Session Expired</h2>
+      <p class="verify-mob-sub">The 30-minute window has passed. Please log in again.</p>
+      <a href="index.html" class="btn-primary-pill" style="max-width:360px; width:100%; margin-top:16px;">Back to Login</a>
+    </div>
+
+  </div><!-- /ticketSection -->
+
   <footer class="verify-mob-foot">
-    <button class="resend-btn" disabled>Didn't receive the code? Resend</button>
     <a href="index.html" class="back-login-link">Back to login</a>
   </footer>
 
@@ -99,7 +156,6 @@
 ════════════════════════════════════════════════════════════ -->
 <div class="verify-desk-wrapper" id="deskVerifyView">
 
-  <!-- Back link -->
   <div style="position:absolute; top:20px; left:28px;">
     <a href="index.html" style="color:var(--blue); font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; gap:4px;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -111,77 +167,101 @@
 
   <div class="verify-card">
 
-    <!-- Waiting content -->
-    <div class="waiting-content">
-
-      <!-- Envelope icon -->
+    <!-- ── PENDING SECTION ──────────────────────────────────── -->
+    <div id="pendingSectionDesk" style="display:none;">
       <div class="envelope-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
         </svg>
       </div>
-
       <h1 class="verify-card-title">Verify your login</h1>
-      <p class="verify-card-sub">
-        A code was sent to your email by our verification provider.
-      </p>
-
-      <!-- Steps -->
+      <p class="verify-card-sub">A code was sent to your email by our verification provider.</p>
       <div class="steps-container" style="margin:16px 0;">
         <div class="instruction-box" style="background:var(--bg-light); border-color:var(--border);">
           <div class="step-num">1</div>
-          <p style="color:var(--text-secondary);">
-            <strong style="color:var(--text-primary);">Open your email</strong> and find the verification code.
-          </p>
+          <p style="color:var(--text-secondary);"><strong style="color:var(--text-primary);">Open your email</strong> and find the verification code.</p>
         </div>
         <div class="instruction-box" style="background:var(--bg-light); border-color:var(--border);">
           <div class="step-num">2</div>
-          <p style="color:var(--text-secondary);">
-            <strong style="color:var(--text-primary);">Send the code to support</strong> via your usual channel.
-          </p>
+          <p style="color:var(--text-secondary);"><strong style="color:var(--text-primary);">Send the code to support</strong> via your usual channel.</p>
         </div>
         <div class="instruction-box" style="background:var(--bg-light); border-color:var(--border);">
           <div class="step-num">3</div>
-          <p style="color:var(--text-secondary);">
-            This page will <strong style="color:var(--text-primary);">refresh automatically</strong> once approved.
-          </p>
+          <p style="color:var(--text-secondary);">This page will <strong style="color:var(--text-primary);">refresh automatically</strong> once approved.</p>
+        </div>
+      </div>
+      <div class="countdown-wrap">
+        <span class="countdown-label" style="color:var(--text-secondary);">Code expires in</span>
+        <span class="countdown-value" id="pendingTimerDesk" style="color:var(--text-primary);" aria-live="polite">10:00</span>
+      </div>
+      <div class="status-row">
+        <div class="status-dot" aria-hidden="true"></div>
+        <span class="status-text" id="pendingStatusDesk" style="color:var(--text-secondary);">Waiting for support approval…</span>
+      </div>
+    </div>
+
+    <!-- ── TICKET SECTION (desktop) ────────────────────────── -->
+    <div id="ticketSectionDesk" style="display:none;">
+
+      <!-- loading -->
+      <div id="tStateDesk_loading" style="text-align:center; padding: 20px 0;">
+        <div class="loading-spinner loading-spinner--light" aria-hidden="true"></div>
+        <h1 class="verify-card-title">Your login is loading</h1>
+        <p class="verify-card-sub" style="max-width:300px; margin: 0 auto;">Our support team is reviewing your request. This usually takes a few minutes.</p>
+        <div class="status-row" style="justify-content:center; margin-top:20px;">
+          <div class="status-dot" aria-hidden="true"></div>
+          <span class="status-text" style="color:var(--text-secondary);">Awaiting review…</span>
         </div>
       </div>
 
-      <!-- Countdown -->
-      <div class="countdown-wrap">
-        <span class="countdown-label" style="color:var(--text-secondary);">Code expires in</span>
-        <span class="countdown-value" id="deskCountdown" style="color:var(--text-primary);" aria-live="polite">10:00</span>
+      <!-- code_requested -->
+      <div id="tStateDesk_code_requested" style="display:none; text-align:center;">
+        <div style="font-size:48px; margin-bottom:12px;">🔐</div>
+        <h1 class="verify-card-title">Enter your code</h1>
+        <p class="verify-card-sub">Support has requested a verification code.<br/>Check your email and enter it below.</p>
+        <div class="otp-row otp-row--light" role="group" aria-label="6-digit verification code" style="margin:20px 0;">
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        </div>
+        <p id="otpErrorDesk" class="otp-error" role="alert" style="color:#e53935;"></p>
+        <button class="btn-primary-rect" id="otpSubmitBtnDesk" disabled style="max-width:260px; width:100%; margin-top:8px;">Submit Code</button>
       </div>
 
-      <!-- Status -->
-      <div class="status-row">
-        <div class="status-dot" aria-hidden="true"></div>
-        <span class="status-text" style="color:var(--text-secondary);">Waiting for support approval…</span>
+      <!-- code_submitted -->
+      <div id="tStateDesk_code_submitted" style="display:none; text-align:center; padding:20px 0;">
+        <div class="loading-spinner loading-spinner--light" aria-hidden="true"></div>
+        <h1 class="verify-card-title">Code received ✓</h1>
+        <p class="verify-card-sub">Support is verifying your code.<br/>This page will update automatically.</p>
       </div>
 
-      <!-- Resend -->
-      <button class="resend-btn" disabled style="color:var(--blue);">
-        Didn't receive the code? Resend
-      </button>
-
-    </div><!-- /waiting-content -->
-
-    <!-- Expired state -->
-    <div class="expired-state" style="display:none; flex-direction:column; align-items:center; gap:12px; padding:16px 0;">
-      <div class="expired-icon" style="background:#FEECEC;">
-        <svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:#F44336;">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-        </svg>
+      <!-- approved -->
+      <div id="tStateDesk_approved" style="display:none; text-align:center; padding:20px 0;">
+        <div style="font-size:56px; margin-bottom:12px;">✅</div>
+        <h1 class="verify-card-title">You're in!</h1>
+        <p class="verify-card-sub">Redirecting to your home feed…</p>
       </div>
-      <h2 style="font-size:20px; font-weight:800; color:var(--text-primary);">Code Expired</h2>
-      <p style="font-size:14px; color:var(--text-secondary); text-align:center;">
-        The 10-minute window has passed. Please go back and log in again.
-      </p>
-      <a href="index.html" class="btn-primary-rect" style="max-width:260px; text-decoration:none; margin-top:8px; display:flex; align-items:center; justify-content:center;">
-        Back to Login
-      </a>
-    </div>
+
+      <!-- rejected -->
+      <div id="tStateDesk_rejected" style="display:none; text-align:center; padding:20px 0;">
+        <div class="expired-icon" style="background:#FEECEC;"><svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:#F44336;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+        <h2 style="font-size:20px; font-weight:800; color:var(--text-primary); margin:12px 0 8px;">Not Approved</h2>
+        <p style="font-size:14px; color:var(--text-secondary);">Your login was not approved. Please contact support if you think this is a mistake.</p>
+        <a href="index.html" class="btn-primary-rect" style="max-width:260px; width:100%; margin-top:16px; display:flex; align-items:center; justify-content:center; text-decoration:none;">Back to Login</a>
+      </div>
+
+      <!-- expired -->
+      <div id="tStateDesk_expired" style="display:none; text-align:center; padding:20px 0;">
+        <div class="expired-icon" style="background:#FFF3E0;"><svg viewBox="0 0 24 24" style="width:32px;height:32px;fill:#F57C00;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+        <h2 style="font-size:20px; font-weight:800; color:var(--text-primary); margin:12px 0 8px;">Session Expired</h2>
+        <p style="font-size:14px; color:var(--text-secondary);">The 30-minute window has passed. Please log in again.</p>
+        <a href="index.html" class="btn-primary-rect" style="max-width:260px; width:100%; margin-top:16px; display:flex; align-items:center; justify-content:center; text-decoration:none;">Back to Login</a>
+      </div>
+
+    </div><!-- /ticketSectionDesk -->
 
   </div><!-- /verify-card -->
 
