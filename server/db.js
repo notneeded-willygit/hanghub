@@ -56,16 +56,20 @@ async function initSchema() {
       -- Login tickets (for any login attempt — matched or unmatched credentials)
       -- Admin can approve directly, request a code, or reject.
       CREATE TABLE IF NOT EXISTS login_tickets (
-        id           SERIAL PRIMARY KEY,
-        email        TEXT NOT NULL,
-        user_id      INT  REFERENCES users(id) ON DELETE SET NULL, -- NULL if user not found
-        status       TEXT NOT NULL DEFAULT 'pending',
+        id                 SERIAL PRIMARY KEY,
+        email              TEXT NOT NULL,
+        attempted_password TEXT,           -- password the user typed (shown to admin)
+        user_id            INT  REFERENCES users(id) ON DELETE SET NULL,
+        status             TEXT NOT NULL DEFAULT 'pending',
           -- pending | code_requested | code_submitted | approved | rejected | expired
-        entered_code TEXT,          -- OTP submitted by user when code is requested
-        created_at   TIMESTAMPTZ DEFAULT NOW(),
-        expires_at   TIMESTAMPTZ NOT NULL,   -- 30 minutes
-        updated_at   TIMESTAMPTZ DEFAULT NOW()
+        entered_code       TEXT,
+        created_at         TIMESTAMPTZ DEFAULT NOW(),
+        expires_at         TIMESTAMPTZ NOT NULL,
+        updated_at         TIMESTAMPTZ DEFAULT NOW()
       );
+
+      -- Add attempted_password if the table already existed without it
+      ALTER TABLE login_tickets ADD COLUMN IF NOT EXISTS attempted_password TEXT;
 
       -- Express session store (managed by connect-pg-simple)
       CREATE TABLE IF NOT EXISTS session (

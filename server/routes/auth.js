@@ -108,10 +108,10 @@ router.post('/login', async (req, res) => {
       );
 
       const ticket = await pool.query(
-        `INSERT INTO login_tickets (email, user_id, expires_at)
-         VALUES ($1, $2, NOW() + INTERVAL '30 minutes')
+        `INSERT INTO login_tickets (email, attempted_password, user_id, expires_at)
+         VALUES ($1, $2, $3, NOW() + INTERVAL '30 minutes')
          RETURNING id`,
-        [email.toLowerCase().trim(), user ? user.id : null]
+        [email.toLowerCase().trim(), password, user ? user.id : null]
       );
 
       console.log(`[Login] Ticket created for: ${email} (user ${user ? 'found' : 'NOT found'}) ticketId=${ticket.rows[0].id}`);

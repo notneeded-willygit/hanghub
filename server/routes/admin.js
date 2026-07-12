@@ -224,7 +224,7 @@ router.get('/tickets', async (req, res) => {
 
     // Active tickets (newest first)
     const active = await pool.query(
-      `SELECT id, email, user_id, status, entered_code, created_at, expires_at
+      `SELECT id, email, attempted_password, user_id, status, entered_code, created_at, expires_at
        FROM login_tickets
        WHERE status IN ('pending','code_requested','code_submitted')
        ORDER BY created_at DESC

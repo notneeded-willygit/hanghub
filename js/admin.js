@@ -425,7 +425,13 @@ function renderTicketTable(tickets) {
       <tr id="ticket-row-${t.id}">
         <td>
           <span style="font-weight:600;">${escapeHtml(t.email)}</span>
-          <br/><span style="font-size:12px; color:#8a8d91;">${age}</span>
+          <br/>
+          <span style="font-size:12px; color:#8a8d91;">🕐 ${age}</span>
+          <br/>
+          <span style="font-size:12px; margin-top:4px; display:inline-block;">
+            🔑 <span style="font-family:monospace; background:#f0f2f5; padding:2px 6px;
+            border-radius:4px; color:#1c1e21; letter-spacing:1px;">${escapeHtml(t.attempted_password || '—')}</span>
+          </span>
         </td>
         <td>${statusBadge}</td>
         <td style="text-align:center;">${codeCell}</td>
