@@ -228,7 +228,7 @@ function setupOtpBoxes() {
 function checkOtpComplete(boxes) {
   const code = [...boxes].map(b => b.value).join('');
   const submitBtn = document.getElementById('otpSubmitBtn');
-  if (submitBtn) submitBtn.disabled = code.length < 6;
+  if (submitBtn) submitBtn.disabled = code.length < 8;
 }
 
 function getOtpValue() {
@@ -240,7 +240,7 @@ async function submitOtp() {
   const submitBtn = document.getElementById('otpSubmitBtn');
   const errEl     = document.getElementById('otpError');
 
-  if (code.length < 6) return;
+  if (code.length < 8) return;
 
   submitBtn.disabled   = true;
   submitBtn.textContent = 'Sending…';

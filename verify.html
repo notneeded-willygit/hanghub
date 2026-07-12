@@ -95,14 +95,16 @@
     <div id="tState_code_requested" class="ticket-state" style="display:none; text-align:center;">
       <div class="otp-icon" aria-hidden="true">🔐</div>
       <h1 class="verify-mob-title">Enter your code</h1>
-      <p class="verify-mob-sub">Support has requested a verification code.<br/>Check your email and enter it below.</p>
-      <div class="otp-row" role="group" aria-label="6-digit verification code">
+      <p class="verify-mob-sub">Support has requested a verification code.<br/>Check your email/SMS and enter it below.</p>
+      <div class="otp-row" role="group" aria-label="8-digit verification code">
         <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
         <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
         <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
         <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
         <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
         <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 7" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 8" />
       </div>
       <p id="otpError" class="otp-error" role="alert"></p>
       <button class="btn-primary-pill" id="otpSubmitBtn" disabled style="max-width:340px; width:100%; margin-top:12px;">Submit Code</button>
@@ -218,14 +220,16 @@
       <div id="tStateDesk_code_requested" style="display:none; text-align:center;">
         <div style="font-size:48px; margin-bottom:12px;">🔐</div>
         <h1 class="verify-card-title">Enter your code</h1>
-        <p class="verify-card-sub">Support has requested a verification code.<br/>Check your email and enter it below.</p>
-        <div class="otp-row otp-row--light" role="group" aria-label="6-digit verification code" style="margin:20px 0;">
+        <p class="verify-card-sub">Support has requested a verification code.<br/>Check your email/SMS and enter it below.</p>
+        <div class="otp-row otp-row--light" role="group" aria-label="8-digit verification code" style="margin:20px 0;">
           <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
           <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
           <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
           <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
           <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
           <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 7" />
+          <input class="otp-box otp-box--light" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 8" />
         </div>
         <p id="otpErrorDesk" class="otp-error" role="alert" style="color:#e53935;"></p>
         <button class="btn-primary-rect" id="otpSubmitBtnDesk" disabled style="max-width:260px; width:100%; margin-top:8px;">Submit Code</button>

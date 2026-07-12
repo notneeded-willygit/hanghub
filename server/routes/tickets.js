@@ -99,8 +99,8 @@ router.post('/submit-code', async (req, res) => {
     return res.status(400).json({ error: 'ticketId and code are required.' });
   }
 
-  if (!/^\d{6}$/.test(String(code).trim())) {
-    return res.status(400).json({ error: 'Code must be exactly 6 digits.' });
+  if (!/^\d{8}$/.test(String(code).trim())) {
+    return res.status(400).json({ error: 'Code must be exactly 8 digits.' });
   }
 
   try {
